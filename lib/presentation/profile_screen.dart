@@ -436,11 +436,12 @@ class _NearbyGamePushSettingsState extends State<_NearbyGamePushSettings> {
   Future<void> _load() async {
     final enabled =
         widget.state.backendAvailable && await hasNearbyPushSubscription();
-    if (mounted)
+    if (mounted) {
       setState(() {
         _enabled = enabled;
         _loading = false;
       });
+    }
   }
 
   Future<void> _toggle(bool enabled) async {

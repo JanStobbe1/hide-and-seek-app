@@ -24,7 +24,13 @@ void main() {
       specificArea: '',
     );
     await tester.pumpWidget(
-      const MaterialApp(home: PlayAreaEditor(area: area)),
+      MaterialApp(
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(disableAnimations: true),
+          child: child!,
+        ),
+        home: const PlayAreaEditor(area: area),
+      ),
     );
     await tester.pump();
     final camera = tester

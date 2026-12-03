@@ -88,7 +88,8 @@ void main() {
       ),
     );
   });
-  test('completes a participation and returns its feedback milestone', () async {
+  test('completes a participation and returns its feedback milestone',
+      () async {
     final client = QueueClient([
       http.Response(
         '{"player":{"id":"p1","profileName":"Noor"},"token":"token-1"}',

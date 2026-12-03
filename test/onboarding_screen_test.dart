@@ -12,6 +12,10 @@ void main() {
     var completed = false;
     await tester.pumpWidget(
       MaterialApp(
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(disableAnimations: true),
+          child: child!,
+        ),
         home: OnboardingScreen(
           state: state,
           onComplete: () => completed = true,

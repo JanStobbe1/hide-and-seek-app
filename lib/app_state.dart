@@ -21,8 +21,8 @@ class AppState extends ChangeNotifier {
     this.activeGameDuration = const Duration(minutes: 30),
     this.backendClient,
     this.demoMode = false,
-  }) : repository =
-           repository ?? MockGameRepository(includeDemoOngoingGames: demoMode) {
+  }) : repository = repository ??
+            MockGameRepository(includeDemoOngoingGames: demoMode) {
     activeGame = ActiveGameState(
       countdown: GameCountdown.start(activeGameDuration),
     );
@@ -169,9 +169,8 @@ class AppState extends ChangeNotifier {
   HintDecision useHint([DateTime? timestamp]) {
     final elapsed = activeGame.elapsed.inMicroseconds;
     final total = activeGame.countdown.total.inMicroseconds;
-    final quarter = total == 0
-        ? 4
-        : (elapsed * 4 ~/ total).clamp(0, 3).toInt() + 1;
+    final quarter =
+        total == 0 ? 4 : (elapsed * 4 ~/ total).clamp(0, 3).toInt() + 1;
     final decision = const HintService().use(
       state: hintState,
       now: timestamp ?? DateTime.now(),
@@ -418,6 +417,49 @@ class AppState extends ChangeNotifier {
       return true;
     } on BackendApiException catch (error) {
       backendError = error.code;
+      notifyListeners();
+      return false;
+    }
+  }
+
+  Future<int?> completeBackendParticipation(String gameId) async {
+    final client = backendClient;
+    if (client == null || !backendConnected) return null;
+    try {
+      return await client.completeGameParticipation(gameId);
+    } on BackendApiException catch (error) {
+      backendError = error.code;
+      notifyListeners();
+      return null;
+    } catch (_) {
+      backendError = 'connection_failed';
+      notifyListeners();
+      return null;
+    }
+  }
+
+  Future<bool> submitParticipationFeedback({
+    required int milestone,
+    required bool skipped,
+    int? rating,
+    String? topic,
+  }) async {
+    final client = backendClient;
+    if (client == null || !backendConnected) return false;
+    try {
+      await client.submitMilestoneFeedback(
+        milestone: milestone,
+        skipped: skipped,
+        rating: rating,
+        topic: topic,
+      );
+      return true;
+    } on BackendApiException catch (error) {
+      backendError = error.code;
+      notifyListeners();
+      return false;
+    } catch (_) {
+      backendError = 'connection_failed';
       notifyListeners();
       return false;
     }

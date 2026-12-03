@@ -75,7 +75,8 @@ void main() {
     final deadline = state.zoneReturnDeadline!;
 
     expect(
-      state.enforceZoneReturnDeadline(deadline - const Duration(seconds: 1)),
+      state.enforceZoneReturnDeadline(
+          deadline.subtract(const Duration(seconds: 1))),
       isFalse,
     );
     expect(state.playerActive, isTrue);
